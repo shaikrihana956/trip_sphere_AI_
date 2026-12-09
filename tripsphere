@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TripSphere AI - Your Journey, Powered by AI</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#06b6d4',
+                            600: '#0891b2',
+                            700: '#0e7490',
+                            900: '#164e63',
+                        },
+                        accent: {
+                            500: '#f43f5e',
+                            600: '#e11d48',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- React & Babel -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .hero-gradient {
+            background: linear-gradient(rgba(15, 23, 42, 0.45), rgba(15, 23, 42, 0.8));
+        }
+        .pulse-soft {
+            animation: pulse 2s infinite ease-in-out;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+
+        // --- COMPREHENSIVE MOCK DATA ---
+        const INDIAN_DESTINATIONS = [
+            {
+                id: 'goa',
+                name: 'Goa',
+                state: 'Goa',
+                image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80',
+                description: 'Sun-kissed golden sand beaches, vibrant nightlife clubs, majestic Portuguese architecture, and local spice plantations.',
+                attractions: ['Calangute Beach & Water Sports', 'Basilica of Bom Jesus', 'Dudhsagar Waterfalls', 'Anjuna Flea Market'],
+                bestTime: 'November to February',
+                budgetRange: '₹15,000 - ₹40,000',
+                category: 'Beaches',
+                rating: 4.8,
+                weather: { temp: '28°C', condition: 'Sunny', wind: '12 km/h', humidity: '65%' },
+                packingList: ['Light Swimwear', 'Broad-spectrum Sunscreen', 'Cool Cotton Clothing', 'UV Sunglasses', 'Beach Slippers']
+            },
+            {
+                id: 'kerala',
+                name: 'Munnar & Backwaters',
+                state: 'Kerala',
+                image: 'https://images.unsplash.com/photo-1593693397690-362cb9666fc2?auto=format&fit=crop&w=800&q=80',
+                description: 'Tranquil premium houseboats, emerald-green tea estates, soothing ayurvedic wellness spas, and classic Kathakali dance.',
+                attractions: ['Alleppey Backwater Cruise', 'Eravikulam National Park', 'Mattupetty Lake Dam', 'Historic Fort Kochi'],
+                bestTime: 'September to March',
+                budgetRange: '₹20,000 - ₹50,000',
+                category: 'Nature',
+                rating: 4.9,
+                weather: { temp: '24°C', condition: 'Mist / Refreshing Air', wind: '8 km/h', humidity: '80%' },
+                packingList: ['Foldable Umbrella', 'Light Cardigan', 'Sturdy Trail Shoes', 'Insect Repellent Spray', 'Camera & Spare Batteries']
+            },
+            {
+                id: 'jaipur',
+                name: 'Jaipur & Udaipur',
+                state: 'Rajasthan',
+                image: 'https://images.unsplash.com/photo-1477584322813-ac19e8c9732d?auto=format&fit=crop&w=800&q=80',
+                description: 'Magnificent golden fortresses, royal lake palaces, bustling heritage bazaars, and traditional Rajasthani folklore.',
+                attractions: ['Wind Palace (Hawa Mahal)', 'Amber Fort & Palace', 'Udaipur City Palace', 'Scenic Lake Pichola Boat Ride'],
+                bestTime: 'October to March',
+                budgetRange: '₹18,000 - ₹45,000',
+                category: 'Historical',
+                rating: 4.7,
+                weather: { temp: '22°C', condition: 'Warm & Clear', wind: '6 km/h', humidity: '30%' },
+                packingList: ['Polarized Sunglasses', 'Traditional head scarf', 'Comfy walking sneakers', 'Modest attire', 'Moisturizer']
+            },
+            {
+                id: 'manali',
+                name: 'Manali & Shimla',
+                state: 'Himachal Pradesh',
+                image: 'https://images.unsplash.com/photo-1605649487212-47bdab064df7?auto=format&fit=crop&w=800&q=80',
+                description: 'Spectacular snow-covered Himalayan peaks, thrilling adventure sports, cozy wood cabins, and vibrant local Mall Roads.',
+                attractions: ['Solang Valley Snow Point', 'Historic Rohtang Pass', 'Manali Mall Road Café Hop', 'Hadimba Wooden Temple'],
+                bestTime: 'October to June',
+                budgetRange: '₹12,000 - ₹35,000',
+                category: 'Adventure',
+                rating: 4.6,
+                weather: { temp: '8°C', condition: 'Crisp Snowfall', wind: '15 km/h', humidity: '70%' },
+                packingList: ['Thermal Innerwear layers', 'Heavy Windproof Coat', 'Water-resistant Gloves', 'Insulated boots', 'Moisturizing Balm']
+            },
+            {
+                id: 'varanasi',
+                name: 'Varanasi',
+                state: 'Uttar Pradesh',
+                image: 'https://images.unsplash.com/photo-1561361513-2d000a406657?auto=format&fit=crop&w=800&q=80',
+                description: 'One of the world\'s oldest continuously inhabited sacred cities, featuring majestic Ganga Aarti, boat rides, and ancient shrines.',
+                attractions: ['Dashashwamedh Aarti Ghat', 'Kashi Vishwanath Temple', 'Sarnath Buddhist Stupas', 'Assi Ghat Sunrise Walk'],
+                bestTime: 'October to March',
+                budgetRange: '₹10,000 - ₹25,000',
+                category: 'Spiritual',
+                rating: 4.8,
+                weather: { temp: '20°C', condition: 'Clear Sky', wind: '5 h/h', humidity: '45%' },
+                packingList: ['Modest linen clothing', 'Easy-slip slip-on sandals', 'Hand Sanitizer', 'Comfortable travel shawl']
+            },
+            {
+                id: 'bengaluru',
+                name: 'Bengaluru & Mysuru',
+                state: 'Karnataka',
+                image: 'https://images.unsplash.com/photo-1596176530529-78163a4f7af2?auto=format&fit=crop&w=800&q=80',
+                description: 'India\'s Silicon Valley meets royal history—featuring modern microbreweries, high-tech hubs, and majestic Mysore palaces.',
+                attractions: ['Mysuru Maharaja Palace', 'Lush Cubbon Park Walks', 'Lalbagh Botanical Greenhouse', 'Scenic Nandi Hills Viewpoint'],
+                bestTime: 'Throughout the year',
+                budgetRange: '₹15,000 - ₹35,000',
+                category: 'Relaxation',
+                rating: 4.5,
+                weather: { temp: '25°C', condition: 'Perfect Breezes', wind: '10 km/h', humidity: '55%' },
+                packingList: ['Lightweight Sweater', 'Casual weekend apparel', 'Sturdy walking shoes', 'Device powerbank']
+            }
+        ];
+
+        const CATEGORIES = [
+            { name: 'All', icon: 'compass' },
+            { name: 'Beaches', icon: 'palmtree' },
+            { name: 'Nature', icon: 'trees' },
+            { name: 'Adventure', icon: 'mountain' },
+            { name: 'Historical', icon: 'landmark' },
+            { name: 'Spiritual', icon: 'sparkles' },
+            { name: 'Relaxation', icon: 'coffee' }
+        ];
+
+        // Dynamic Icon Wrapper utilizing Lucide-Icons safely
+        const Icon = ({ name, className = "w-5 h-5", size, ...props }) => {
+            useEffect(() => {
+                if (window.lucide) {
+                    window.lucide.createIcons();
+                }
+            }, [name, className]);
+            return <i data-lucide={name} className={className} style={size ? {width: size, height: size} : {}} {...props}></i>;
+        };
+
+        function App() {
+            const [currentPage, setCurrentPage] = useState('home');
+            const [selectedDestination, setSelectedDestination] = useState(null);
+            const [activeCategory, setActiveCategory] = useState('All');
+            const [searchQuery, setSearchQuery] = useState('');
+
+            // Demonstration/Mock Auth Session State
+            const [auth, setAuth] = useState(() => {
+                const saved = localStorage.getItem('tripsphere_auth');
+                return saved ? JSON.parse(saved) : { isLoggedIn: true, name: 'Aryansh Sharma', email: '261FA18A87@vignan.ac.in' };
+            });
+
+            // Persisted Active Trips
+            const [userTrips, setUserTrips] = useState(() => {
+                const saved = localStorage.getItem('tripsphere_trips');
+                if (saved) return JSON.parse(saved);
+                
+                return [
+                    {
+                        id: 'trip_1',
+                        destination: 'Goa Coastal Exploration',
+                        startDate: '2025-04-12',
+                        endDate: '2025-04-17',
+                        travelers: 2,
+                        budget: 35000,
+                        expenses: [
+                            { id: 1, title: 'Beachfront Resort Booking', category: 'Accommodation', amount: 15000 },
+                            { id: 2, title: 'Roundtrip Travel Flights', category: 'Transport', amount: 12000 },
+                            { id: 3, title: 'Seafood Diner & Drinks', category: 'Food', amount: 3500 }
+                        ],
+                        itinerary: [
+                            { day: 1, title: 'Beach Arrival & Sunset View', activities: 'Arrive at Goa Airport, check into coastal boutique hotel. Evening walk around Calangute beachfront.', meal: 'Sea Shell Bistro', transport: 'Airport Taxi Service' },
+                            { day: 2, title: 'Portuguese Heritage Tour', activities: 'Explore historical churches in Old Goa including Basilica of Bom Jesus, then stroll Fontainhas streets.', meal: 'Viva Panjim Diner', transport: 'Rental Two-wheeler' },
+                            { day: 3, title: 'Water Sports Extravaganza', activities: 'Experience high-speed Jet Ski, Parasailing, and beach lounging at Baga Beach.', meal: 'Curlies Beach Club', transport: 'Rental Two-wheeler' }
+                        ]
+                    },
+                    {
+                        id: 'trip_2',
+                        destination: 'Heritage Rajasthan Holiday',
+                        startDate: '2025-11-05',
+                        endDate: '2025-11-10',
+                        travelers: 4,
+                        budget: 50000,
+                        expenses: [
+                            { id: 1, title: 'Royal Palace Haveli Stay', category: 'Accommodation', amount: 22000 },
+                            { id: 2, title: 'Local Fort Tickets & Tour Guide', category: 'Activities', amount: 5000 }
+                        ],
+                        itinerary: [
+                            { day: 1, title: 'Warm Welcome in Jaipur', activities: 'Check in to local Heritage Hotel. Leisure sunset walk along Johari Bazaar and Hawa Mahal views.', meal: 'LMB Traditional Kitchen', transport: 'E-Rickshaw Ride' },
+                            { day: 2, title: 'Grand Amer Fort Excursion', activities: 'Take a guided deep tour inside Amber Fort, then stop by the beautiful Jal Mahal and Jaigarh Fort.', meal: 'Padao Hillside Cafe', transport: 'Private Cruiser' }
+                        ]
+                    }
+                ];
+            });
+
+            const [selectedTripForBudget, setSelectedTripForBudget] = useState('trip_1');
+            const currentTrip = useMemo(() => {
+                return userTrips.find(t => t.id === selectedTripForBudget) || userTrips[0] || null;
+            }, [userTrips, selectedTripForBudget]);
+
+            // Interactive AI Chatbot Logs
+            const [chatMessages, setChatMessages] = useState([
+                { sender: 'ai', text: 'Namaste! 🇮🇳 I am your TripSphere AI guide. Ask me to plan itineraries, provide packing advice, or outline budget recommendations for Indian destinations!', time: 'Now' }
+            ]);
+            const [userMessage, setUserMessage] = useState('');
+            const [isChatTyping, setIsChatTyping] = useState(false);
+
+            // Active Planner Settings State
+            const [plannerForm, setPlannerForm] = useState({
+                startLocation: 'New Delhi',
+                destination: 'Munnar & Backwaters',
+                startDate: '2025-06-15',
+                endDate: '2025-06-20',
+                travelers: '2',
+                budget: '45000',
+                preferences: ['Nature', 'Relaxation'],
+                transport: 'Flight',
+                accommodation: 'Resort'
+            });
+            const [generatedItinerary, setGeneratedItinerary] = useState(null);
+            const [isPlanningLoading, setIsPlanningLoading] = useState(false);
+
+            // Sync with Local Storage
+            useEffect(() => {
+                localStorage.setItem('tripsphere_trips', JSON.stringify(userTrips));
+            }, [userTrips]);
+
+            useEffect(() => {
+                localStorage.setItem('tripsphere_auth', JSON.stringify(auth));
+            }, [auth]);
+
+            useEffect(() => {
+                if (window.lucide) {
+                    window.lucide.createIcons();
+                }
+            }, [currentPage, selectedDestination, generatedItinerary, selectedTripForBudget, chatMessages]);
+
+            // Form Submit / AI Itinerary Generator
+            const handlePlanTrip = (e) => {
+                e.preventDefault();
+                setIsPlanningLoading(true);
+                setTimeout(() => {
+                    const mockPlan = {
+                        title: `Custom Trip to ${plannerForm.destination}`,
+                        destination: plannerForm.destination,
+                        startDate: plannerForm.startDate,
+                        endDate: plannerForm.endDate,
+                        travelers: plannerForm.travelers,
+                        budget: plannerForm.budget,
+                        itinerary: [
+                            {
+                                day: 1,
+                                title: `Arrival & Cozy Check-In`,
+                                activities: `Arrive securely via ${plannerForm.transport}. Check into your chosen ${plannerForm.accommodation}. Enjoy a relaxed dinner with local culinary delicacies.`,
+                                meal: 'Sunset Garden Restaurant',
+                                transport: plannerForm.transport,
+                                cost: '₹3,000'
+                            },
+                            {
+                                day: 2,
+                                title: `Main Excursion & Sightseeing`,
+                                activities: `Day-long exploration of the area. Highly aligned to interests in: ${plannerForm.preferences.join(', ')}. Capture majestic photos and shop local markets.`,
+                                meal: 'Regional Specialty Café',
+                                transport: 'Local Eco TukTuk',
+                                cost: '₹4,500'
+                            },
+                            {
+                                day: 3,
+                                title: `Nature Walk & Departure`,
+                                activities: `Enjoy a crisp morning trek/nature stroll. Pick up regional souvenirs, complete check-out procedures, and head back home.`,
+                                meal: 'Heritage Highway Hub',
+                                transport: 'Private Cab',
+                                cost: '₹2,500'
+                            }
+                        ]
+                    };
+                    setGeneratedItinerary(mockPlan);
+                    setIsPlanningLoading(false);
+                }, 1200);
+            };
+
+            const handleSaveGeneratedTrip = () => {
+                if (!generatedItinerary) return;
+                const newTrip = {
+                    id: 'trip_' + Date.now(),
+                    destination: generatedItinerary.title,
+                    startDate: generatedItinerary.startDate,
+                    endDate: generatedItinerary.endDate,
+                    travelers: Number(generatedItinerary.travelers),
+                    budget: Number(generatedItinerary.budget),
+                    expenses: [
+                        { id: Date.now(), title: 'Initial Budget Buffer', category: 'Other', amount: 0 }
+                    ],
+                    itinerary: generatedItinerary.itinerary
+                };
+                setUserTrips([newTrip, ...userTrips]);
+                setSelectedTripForBudget(newTrip.id);
+                setGeneratedItinerary(null);
+                setCurrentPage('dashboard');
+                alert('Success! Your custom AI Trip Itinerary has been successfully saved to your profile.');
+            };
+
+            // Expense Modifiers
+            const handleAddExpense = (title, category, amount) => {
+                if (!title || !amount || !currentTrip) return;
+                const updated = userTrips.map(t => {
+                    if (t.id === currentTrip.id) {
+                        return {
+                            ...t,
+                            expenses: [...(t.expenses || []), { id: Date.now(), title, category, amount: Number(amount) }]
+                        };
+                    }
+                    return t;
+                });
+                setUserTrips(updated);
+            };
+
+            const handleDeleteExpense = (expenseId) => {
+                if (!currentTrip) return;
+                const updated = userTrips.map(t => {
+                    if (t.id === currentTrip.id) {
+                        return {
+                            ...t,
+                            expenses: (t.expenses || []).filter(e => e.id !== expenseId)
+                        };
+                    }
+                    return t;
+                });
+                setUserTrips(updated);
+            };
+
+            // AI Simulated Chat Bot
+            const handleChatSubmit = (e) => {
+                e.preventDefault();
+                if (!userMessage.trim()) return;
+
+                const query = userMessage;
+                const updatedMessages = [...chatMessages, { sender: 'user', text: query, time: 'Now' }];
+                setChatMessages(updatedMessages);
+                setUserMessage('');
+                setIsChatTyping(true);
+
+                setTimeout(() => {
+                    let aiReply = "Interesting query! TripSphere recommend visiting the beautiful South & North Indian corridors.";
+                    const normalized = query.toLowerCase();
+
+                    if (normalized.includes('goa')) {
+                        aiReply = "For Goa, a 3-day window works perfectly! Spend Day 1 in heritage Old Goa & Fontainhas. Day 2 enjoying adventurous water sports at Calangute/Baga, and Day 3 viewing Dudhsagar Falls. Pack swim gear and sunscreen!";
+                    } else if (normalized.includes('kerala') || normalized.includes('munnar')) {
+                        aiReply = "Kerala is stunning! Try combining Munnar's refreshing tea estate tours with an overnight backwater houseboat cruise in Alleppey. Best months: September through March.";
+                    } else if (normalized.includes('budget')) {
+                        aiReply = "To keep expenses lean, destinations like Varanasi, Rishikesh, and Mysuru are fantastic choice models. Lodging and local transport can easily fit within ₹10,000 to ₹15,000!";
+                    } else if (normalized.includes('pack')) {
+                        aiReply = "For tropical Indian regions, stick to cotton wear, sunscreen, and polarized sunglasses. If heading to Himalayan zones like Manali, pack thermals, insulated coats, and lip balm.";
+                    }
+
+                    setChatMessages([...updatedMessages, { sender: 'ai', text: aiReply, time: 'Now' }]);
+                    setIsChatTyping(false);
+                }, 1000);
+            };
+
+            const filteredDestinations = INDIAN_DESTINATIONS.filter(d => {
+                const matchesSearch = d.name.toLowerCase().includes(searchQuery.toLowerCase()) || d.state.toLowerCase().includes(searchQuery.toLowerCase());
+                const matchesCategory = activeCategory === 'All' || d.category === activeCategory;
+                return matchesSearch && matchesCategory;
+            });
+
+            // Budget Calculator values
+            const totalSpent = currentTrip?.expenses?.reduce((acc, curr) => acc + curr.amount, 0) || 0;
+            const remainingBudget = currentTrip ? currentTrip.budget - totalSpent : 0;
+            const budgetPercent = currentTrip ? Math.min((totalSpent / currentTrip.budget) * 100, 100) : 0;
+
+            return (
+                <div className="min-h-screen flex flex-col bg-slate-50 text-slate-800 pb-20 md:pb-0">
+                    
+                    {/* --- HEADER NAVBAR --- */}
+                    <nav className="bg-white border-b sticky top-0 z-50 shadow-sm">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div className="flex justify-between h-16">
+                                <div className="flex items-center space-x-3 cursor-pointer" onClick={() => { setCurrentPage('home'); setSelectedDestination(null); }}>
+                                    <div className="bg-gradient-to-r from-cyan-500 to-blue-600 p-2 rounded-xl text-white">
+                                        <Icon name="compass" className="w-6 h-6" />
+                                    </div>
+                                    <div>
+                                        <span className="font-extrabold text-lg tracking-tight bg-gradient-to-r from-cyan-600 to-blue-700 bg-clip-text text-transparent">TripSphere AI</span>
+                                        <span className="block text-[10px] text-slate-400 font-bold uppercase tracking-wider">India Travel Companion</span>
+                                    </div>
+                                </div>
+
+                                {/* Desktop Options */}
+                                <div className="hidden md:flex space-x-6 items-center">
+                                    <button onClick={() => { setCurrentPage('home'); setSelectedDestination(null); }} className={`font-semibold text-xs uppercase tracking-wider transition ${currentPage === 'home' ? 'text-cyan-600' : 'text-slate-500 hover:text-slate-900'}`}>Home</button>
+                                    <button onClick={() => { setCurrentPage('planner'); }} className={`font-semibold text-xs uppercase tracking-wider transition ${currentPage === 'planner' ? 'text-cyan-600' : 'text-slate-500 hover:text-slate-900'}`}>AI Smart Planner</button>
+                                    <button onClick={() => { setCurrentPage('explorer'); setSelectedDestination(null); }} className={`font-semibold text-xs uppercase tracking-wider transition ${currentPage === 'explorer' ? 'text-cyan-600' : 'text-slate-500 hover:text-slate-900'}`}>Explore India</button>
+                                    <button onClick={() => { setCurrentPage('chat'); }} className={`font-semibold text-xs uppercase tracking-wider transition ${currentPage === 'chat' ? 'text-cyan-600' : 'text-slate-500 hover:text-slate-900'}`}>AI Chat Assistant</button>
+                                    <button onClick={() => { setCurrentPage('budget'); }} className={`font-semibold text-xs uppercase tracking-wider transition ${currentPage === 'budget' ? 'text-cyan-600' : 'text-slate-500 hover:text-slate-900'}`}>Budget Tracker</button>
+                                    <button onClick={() => { setCurrentPage('safety'); }} className={`font-semibold text-xs uppercase tracking-wider transition ${currentPage === 'safety' ? 'text-cyan-600' : 'text-slate-500 hover:text-slate-900'}`}>Safety & Info</button>
+                                </div>
+
+                                <div className="flex items-center">
+                                    <div className="flex items-center space-x-2 bg-slate-100 p-1.5 rounded-full px-3.5 cursor-pointer hover:bg-slate-200 transition" onClick={() => setCurrentPage('dashboard')}>
+                                        <div className="w-8 h-8 rounded-full bg-cyan-600 text-white flex items-center justify-center font-bold text-xs">AS</div>
+                                        <span className="hidden lg:inline text-xs font-bold text-slate-700">{auth.name}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </nav>
+
+                    {/* --- DEMO LABELED RIBBON --- */}
+                    <div className="bg-amber-50 border-b border-amber-200 py-2 px-4 text-center text-xs text-amber-800 font-medium">
+                        🛡️ <strong>Interactive Demo Status:</strong> Trip Planning, Chat, and Budget tools are powered by local state storage and simulated AI parameters. No actual secure card integrations or external API bills apply.
+                    </div>
+
+                    {/* --- PAGE COMPONENT WRAPPER --- */}
+                    <main className="flex-grow">
+                        
+                        {/* 1. HOMEPAGE */}
+                        {currentPage === 'home' && (
+                            <div>
+                                <div className="relative py-24 md:py-32 bg-slate-950 text-white overflow-hidden">
+                                    <div className="absolute inset-0 z-0">
+                                        <img src="https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=1600&q=80" className="w-full h-full object-cover opacity-40" alt="Taj Mahal" />
+                                        <div className="absolute inset-0 hero-gradient"></div>
+                                    </div>
+                                    
+                                    <div className="relative z-10 max-w-5xl mx-auto px-4 text-center">
+                                        <span className="bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-xs uppercase font-extrabold tracking-widest px-3 py-1.5 rounded-full mb-6 inline-block">Next-Gen Travel Intelligence</span>
+                                        <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight mb-6">Your Journey, <span className="bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">Powered by AI</span></h1>
+                                        <p className="text-base md:text-lg text-slate-300 max-w-2xl mx-auto mb-10 font-light">
+                                            Plan customized itineraries, discover exotic hidden gems across India, track budgets dynamically, and experience travel guided by instant contextual AI.
+                                        </p>
+
+                                        <div className="max-w-2xl mx-auto bg-white p-3 rounded-2xl shadow-xl text-slate-800 flex flex-col md:flex-row gap-2 items-center">
+                                            <div className="flex items-center space-x-2 px-3 py-2 border-b md:border-b-0 md:border-r border-slate-200 w-full md:w-2/3">
+                                                <Icon name="map-pin" className="text-cyan-500 w-5 h-5 flex-shrink-0" />
+                                                <input type="text" placeholder="Where in India do you want to explore?" className="bg-transparent border-0 outline-none w-full text-sm font-semibold" defaultValue="Kerala Backwaters" disabled />
+                                            </div>
+                                            <button onClick={() => setCurrentPage('planner')} className="bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-3.5 px-6 rounded-xl w-full md:w-1/3 text-xs uppercase tracking-wider transition-all flex items-center justify-center space-x-2 shadow-md">
+                                                <span>Begin Planning</span>
+                                                <Icon name="arrow-right" className="w-4 h-4" />
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Popular Cards Grid */}
+                                <div className="max-w-7xl mx-auto px-4 py-16">
+                                    <div className="flex justify-between items-end mb-10">
+                                        <div>
+                                            <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">Trending Indian Destinations</h2>
+                                            <p className="text-slate-500 mt-1">Curated spots across India available for planning today</p>
+                                        </div>
+                                        <button onClick={() => { setCurrentPage('explorer'); }} className="text-cyan-600 hover:text-cyan-700 font-bold text-xs uppercase tracking-wider flex items-center space-x-1">
+                                            <span>Explore All</span>
+                                            <Icon name="arrow-right" className="w-4 h-4" />
+                                        </button>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                                        {INDIAN_DESTINATIONS.slice(0, 3).map((d) => (
+                                            <div key={d.id} className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition border flex flex-col justify-between">
+                                                <div>
+                                                    <div className="relative h-52 overflow-hidden">
+                                                        <img src={d.image} className="w-full h-full object-cover" alt={d.name} />
+                                                        <span className="absolute top-4 left-4 bg-white/90 backdrop-blur-sm text-slate-800 text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow-sm">{d.category}</span>
+                                                    </div>
+                                                    <div className="p-6">
+                                                        <h3 className="text-lg font-bold text-slate-900">{d.name}</h3>
+                                                        <span className="text-xs text-slate-400 font-semibold block mb-2">{d.state}, India</span>
+                                                        <p className="text-slate-600 text-xs leading-relaxed line-clamp-2">{d.description}</p>
+                                                    </div>
+                                                </div>
+                                                <div className="p-6 pt-0 border-t mt-4 flex justify-between items-center">
+                                                    <div>
+                                                        <span className="text-[9px] text-slate-400 block font-bold uppercase tracking-wider">Est. Budget</span>
+                                                        <span className="text-xs font-bold text-slate-700">{d.budgetRange}</span>
+                                                    </div>
+                                                    <button onClick={() => { setSelectedDestination(d); setCurrentPage('explorer'); }} className="bg-slate-100 hover:bg-cyan-600 hover:text-white text-slate-700 px-4 py-2 rounded-lg text-xs font-bold transition">
+                                                        Explore details
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* 2. AI SMART TRIP PLANNER */}
+                        {currentPage === 'planner' && (
+                            <div className="max-w-4xl mx-auto px-4 py-12">
+                                <div className="text-center mb-10">
+                                    <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">AI Smart Trip Planner</h2>
+                                    <p className="text-slate-500 mt-2">Generate optimized, logical daily itineraries based on transport options and your interests.</p>
+                                </div>
+
+                                <div className="bg-white p-8 rounded-2xl shadow-sm border">
+                                    <form onSubmit={handlePlanTrip} className="space-y-6">
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                            <div>
+                                                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Starting Location</label>
+                                                <input type="text" className="w-full border rounded-xl p-3 focus:outline-none focus:ring-1 focus:ring-cyan-500 text-sm" value={plannerForm.startLocation} onChange={(e) => setPlannerForm({...plannerForm, startLocation: e.target.value})} required />
+                                            </div>
+                                            <div>
+                                                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Destination</label>
+                                                <select className="w-full border rounded-xl p-3 focus:outline-none focus:ring-1 focus:ring-cyan-500 text-sm" value={plannerForm.destination} onChange={(e) => setPlannerForm({...plannerForm, destination: e.target.value})}>
+                                                    {INDIAN_DESTINATIONS.map(d => <option key={d.id} value={d.name}>{d.name} ({d.state})</option>)}
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                            <div>
+                                                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Departure Date</label>
+                                                <input type="date" className="w-full border rounded-xl p-3 focus:outline-none focus:ring-1 focus:ring-cyan-500 text-sm" value={plannerForm.startDate} onChange={(e) => setPlannerForm({...plannerForm, startDate: e.target.value})} />
+                                            </div>
+                                            <div>
+                                                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Return Date</label>
+                                                <input type="date" className="w-full border rounded-xl p-3 focus:outline-none focus:ring-1 focus:ring-cyan-500 text-sm" value={plannerForm.endDate} onChange={(e) => setPlannerForm({...plannerForm, endDate: e.target.value})} />
+                                            </div>
+                                            <div>
+                                                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Number of Travelers</label>
+                                                <input type="number" min="1" className="w-full border rounded-xl p-3 focus:outline-none focus:ring-1 focus:ring-cyan-500 text-sm" value={plannerForm.travelers} onChange={(e) => setPlannerForm({...plannerForm, travelers: e.target.value})} />
+                                            </div>
+                                        </div>
+
+                                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                            <div>
+                                                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Total Budget Allocated (INR)</label>
+                                                <input type="number" className="w-full border rounded-xl p-3 focus:outline-none focus:ring-1 focus:ring-cyan-500 text-sm" value={plannerForm.budget} onChange={(e) => setPlannerForm({...plannerForm, budget: e.target.value})} />
+                                            </div>
+                                            <div>
+                                                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Preferred Transport</label>
+                                                <select className="w-full border rounded-xl p-3 focus:outline-none focus:ring-1 focus:ring-cyan-500 text-sm" value={plannerForm.transport} onChange={(e) => setPlannerForm({...plannerForm, transport: e.target.value})}>
+                                                    <option>Flight</option>
+                                                    <option>Train</option>
+                                                    <option>Private Cab</option>
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Accommodation Style</label>
+                                                <select className="w-full border rounded-xl p-3 focus:outline-none focus:ring-1 focus:ring-cyan-500 text-sm" value={plannerForm.accommodation} onChange={(e) => setPlannerForm({...plannerForm, accommodation: e.target.value})}>
+                                                    <option>Resort</option>
+                                                    <option>Boutique Homestay</option>
+                                                    <option>Luxury Hotel</option>
+                                                    <option>Budget Hostel</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <button type="submit" disabled={isPlanningLoading} className="w-full bg-cyan-600 hover:bg-cyan-700 text-white font-bold p-3.5 rounded-xl text-xs uppercase tracking-wider transition flex items-center justify-center space-x-2">
+                                            {isPlanningLoading ? (
+                                                <React.Fragment>
+                                                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                                                    <span>Formulating Itinerary...</span>
+                                                </React.Fragment>
+                                            ) : (
+                                                <React.Fragment>
+                                                    <Icon name="sparkles" className="w-4 h-4 fill-white" />
+                                                    <span>Generate AI Trip Plan</span>
+                                                </React.Fragment>
+                                            )}
+                                        </button>
+                                    </form>
+                                </div>
+
+                                {generatedItinerary && (
+                                    <div className="mt-12 bg-white rounded-2xl border shadow-sm overflow-hidden">
+                                        <div className="bg-gradient-to-r from-cyan-600 to-blue-600 text-white p-6 flex justify-between items-center flex-wrap gap-4">
+                                            <div>
+                                                <span className="bg-white/20 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full">AI Output Ready</span>
+                                                <h3 className="text-xl font-bold mt-2">{generatedItinerary.title}</h3>
+                                                <p className="text-xs text-cyan-100">{generatedItinerary.startDate} ({generatedItinerary.travelers} Travelers)</p>
+                                            </div>
+                                            <button onClick={handleSaveGeneratedTrip} className="bg-white text-cyan-700 font-bold px-4 py-2 rounded-lg text-xs uppercase tracking-wider hover:bg-slate-50 transition flex items-center space-x-1.5 shadow">
+                                                <Icon name="save" className="w-4 h-4" />
+                                                <span>Save Blueprint</span>
+                                            </button>
+                                        </div>
+
+                                        <div className="p-6 space-y-6">
+                                            {generatedItinerary.itinerary.map((day, i) => (
+                                                <div key={i} className="pl-6 border-l-2 border-cyan-500 relative">
+                                                    <div className="absolute -left-[5.5px] top-1 bg-cyan-600 w-2.5 h-2.5 rounded-full"></div>
+                                                    <div className="flex justify-between items-center text-xs">
+                                                        <h4 className="font-bold text-slate-800 text-sm">Day {day.day} - {day.title}</h4>
+                                                        <span className="bg-slate-100 text-slate-500 font-bold px-2 py-0.5 rounded text-[10px]">{day.transport}</span>
+                                                    </div>
+                                                    <p className="text-slate-600 text-xs mt-2 leading-relaxed">{day.activities}</p>
+                                                    <div className="flex gap-4 text-[10px] text-slate-400 mt-2 font-semibold">
+                                                        <span>Meal Stop: {day.meal}</span>
+                                                        <span>Est Cost: {day.cost}</span>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {/* 3. INDIAN DESTINATION EXPLORER */}
+                        {currentPage === 'explorer' && (
+                            <div className="max-w-7xl mx-auto px-4 py-12">
+                                {selectedDestination ? (
+                                    <div className="bg-white rounded-2xl border shadow-sm overflow-hidden">
+                                        <div className="relative h-80">
+                                            <img src={selectedDestination.image} className="w-full h-full object-cover" alt={selectedDestination.name} />
+                                            <button onClick={() => setSelectedDestination(null)} className="absolute top-6 left-6 bg-white/90 text-slate-800 p-2 rounded-full hover:bg-slate-100 transition shadow">
+                                                <Icon name="arrow-left" className="w-5 h-5" />
+                                            </button>
+                                            <div className="absolute bottom-6 left-6 text-white">
+                                                <span className="bg-cyan-600 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2 inline-block">{selectedDestination.category}</span>
+                                                <h1 className="text-3xl font-extrabold">{selectedDestination.name}</h1>
+                                                <p className="text-xs text-slate-200">{selectedDestination.state}, India</p>
+                                            </div>
+                                        </div>
+
+                                        <div className="p-6 grid grid-cols-1 lg:grid-cols-3 gap-8">
+                                            <div className="lg:col-span-2 space-y-6">
+                                                <div>
+                                                    <h3 className="font-bold text-slate-800 mb-2">Overview Description</h3>
+                                                    <p className="text-slate-600 text-xs leading-relaxed">{selectedDestination.description}</p>
+                                                </div>
+                                                <div>
+                                                    <h3 className="font-bold text-slate-800 mb-3">Key Signature Attractions</h3>
+                                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                                        {selectedDestination.attractions.map((attr, idx) => (
+                                                            <div key={idx} className="bg-slate-50 border p-3.5 rounded-xl text-xs font-semibold text-slate-700 flex items-center space-x-2">
+                                                                <span className="bg-cyan-100 text-cyan-600 w-5 h-5 rounded-full flex items-center justify-center text-[10px]">{idx+1}</span>
+                                                                <span>{attr}</span>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div className="space-y-6">
+                                                <div className="bg-cyan-50 border border-cyan-100 p-5 rounded-xl text-xs space-y-3">
+                                                    <h4 className="font-bold text-cyan-900">Destination Weather & Best Season</h4>
+                                                    <div className="space-y-1 text-cyan-800">
+                                                        <p><strong>Current Temperature:</strong> {selectedDestination.weather.temp}</p>
+                                                        <p><strong>Conditions:</strong> {selectedDestination.weather.condition}</p>
+                                                        <p><strong>Best Time to Visit:</strong> {selectedDestination.bestTime}</p>
+                                                    </div>
+                                                    <button onClick={() => { setPlannerForm({...plannerForm, destination: selectedDestination.name}); setCurrentPage('planner'); }} className="w-full bg-cyan-600 text-white font-bold py-2.5 rounded-lg hover:bg-cyan-700 transition">
+                                                        Select for AI Planner
+                                                    </button>
+                                                </div>
+
+                                                <div className="bg-white border p-5 rounded-xl text-xs">
+                                                    <h4 className="font-bold text-slate-800 mb-2">Recommended Packing Checklist</h4>
+                                                    <ul className="space-y-1.5 text-slate-500">
+                                                        {selectedDestination.packingList.map((item, idx) => (
+                                                            <li key={idx} className="flex items-center space-x-1.5">
+                                                                <Icon name="check-square" className="w-3.5 h-3.5 text-emerald-500" />
+                                                                <span>{item}</span>
+                                                            </li>
+                                                        ))}
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <div>
+                                        <div className="text-center max-w-2xl mx-auto mb-8">
+                                            <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">Explore India’s Beauty</h2>
+                                            <p className="text-slate-500 mt-2">Filter and search through our curated database of scenic landscapes.</p>
+                                        </div>
+
+                                        <div className="flex flex-col sm:flex-row gap-3 justify-between items-center mb-8 bg-white p-4 rounded-xl border">
+                                            <input type="text" placeholder="Search by name or state..." className="border rounded-lg px-3.5 py-2 text-xs w-full sm:max-w-xs focus:outline-none" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
+                                            <div className="flex overflow-x-auto gap-1 w-full sm:w-auto pb-1 sm:pb-0">
+                                                {CATEGORIES.map(cat => (
+                                                    <button key={cat.name} onClick={() => setActiveCategory(cat.name)} className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition ${activeCategory === cat.name ? 'bg-cyan-600 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-600'}`}>
+                                                        {cat.name}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+
+                                        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                                            {filteredDestinations.map(d => (
+                                                <div key={d.id} className="bg-white rounded-2xl overflow-hidden border shadow-xs flex flex-col justify-between">
+                                                    <div>
+                                                        <div className="relative h-44">
+                                                            <img src={d.image} className="w-full h-full object-cover" alt={d.name} />
+                                                        </div>
+                                                        <div className="p-5">
+                                                            <h3 className="text-base font-bold text-slate-900">{d.name}</h3>
+                                                            <span className="text-[10px] text-slate-400 font-bold block mb-2">{d.state}</span>
+                                                            <p className="text-slate-600 text-xs line-clamp-2">{d.description}</p>
+                                                        </div>
+                                                    </div>
+                                                    <div className="p-5 border-t flex justify-between items-center text-xs">
+                                                        <div>
+                                                            <span className="text-slate-400 text-[9px] block uppercase font-bold">Budget Range</span>
+                                                            <span className="font-bold text-slate-700">{d.budgetRange}</span>
+                                                        </div>
+                                                        <button onClick={() => setSelectedDestination(d)} className="bg-cyan-50 hover:bg-cyan-100 text-cyan-600 font-bold px-3.5 py-1.5 rounded-lg transition text-xs">
+                                                            Details
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {/* 4. AI CHAT ASSISTANT */}
+                        {currentPage === 'chat' && (
+                            <div className="max-w-3xl mx-auto px-4 py-12">
+                                <div className="text-center mb-6">
+                                    <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">AI Chat Assistant</h2>
+                                    <p className="text-slate-500 text-sm">Consult our automated model about Indian regional logistics, packing, and guides.</p>
+                                </div>
+
+                                <div className="bg-white border rounded-2xl shadow-sm flex flex-col h-[500px] overflow-hidden">
+                                    <div className="bg-cyan-600 text-white p-4 flex justify-between items-center">
+                                        <span className="text-xs font-bold">🔴 Interactive Model Offline Engine</span>
+                                        <button onClick={() => setChatMessages([{ sender: 'ai', text: 'Chat cleared. Ask me anything!', time: 'Now' }])} className="text-[10px] bg-white/20 px-2 py-1 rounded font-bold hover:bg-white/30 transition">Clear</button>
+                                    </div>
+
+                                    <div className="flex-grow p-4 overflow-y-auto space-y-3">
+                                        {chatMessages.map((msg, idx) => (
+                                            <div key={idx} className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
+                                                <div className={`max-w-md rounded-xl p-3 text-xs leading-relaxed ${msg.sender === 'user' ? 'bg-cyan-600 text-white' : 'bg-slate-100 text-slate-800'}`}>
+                                                    <p>{msg.text}</p>
+                                                </div>
+                                            </div>
+                                        ))}
+                                        {isChatTyping && (
+                                            <div className="flex justify-start">
+                                                <span className="text-[10px] text-slate-400 italic">Companion typing response...</span>
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    <div className="p-3 border-t bg-slate-50 flex gap-1.5 overflow-x-auto">
+                                        {['Tell me about Goa.', 'Budget tips for Kerala.', 'What should I pack?'].map((q, idx) => (
+                                            <button key={idx} onClick={() => setUserMessage(q)} className="bg-white border px-2.5 py-1 rounded-full text-[10px] font-semibold hover:bg-slate-100 transition whitespace-nowrap text-slate-600">{q}</button>
+                                        ))}
+                                    </div>
+
+                                    <form onSubmit={handleChatSubmit} className="p-3 border-t flex gap-2">
+                                        <input type="text" placeholder="Type message..." className="flex-grow bg-slate-100 rounded-lg px-3.5 text-xs focus:outline-none focus:bg-white focus:ring-1 focus:ring-cyan-500" value={userMessage} onChange={(e) => setUserMessage(e.target.value)} required />
+                                        <button type="submit" className="bg-cyan-600 text-white p-2.5 rounded-lg"><Icon name="send" className="w-4 h-4 fill-white" /></button>
+                                    </form>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* 5. BUDGET TRACKER */}
+                        {currentPage === 'budget' && (
+                            <div className="max-w-6xl mx-auto px-4 py-12">
+                                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
+                                    <div>
+                                        <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">Trip Budget Tracker</h2>
+                                        <p className="text-slate-500 mt-1">Track accommodation, travel, and activity expenditures with instant calculated indicators.</p>
+                                    </div>
+                                    <div>
+                                        <select className="border p-2 rounded-lg text-xs font-bold" value={selectedTripForBudget} onChange={(e) => setSelectedTripForBudget(e.target.value)}>
+                                            {userTrips.map(t => <option key={t.id} value={t.id}>{t.destination}</option>)}
+                                        </select>
+                                    </div>
+                                </div>
+
+                                {currentTrip ? (
+                                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                                        <div className="space-y-6">
+                                            <div className="bg-white rounded-xl border p-5 space-y-4 shadow-xs">
+                                                <h3 className="font-bold text-sm text-slate-800">Financial Summary Analytics</h3>
+                                                <div className="space-y-2 text-xs">
+                                                    <div className="flex justify-between"><span>Allocated Budget:</span><strong className="text-slate-700">₹{currentTrip.budget.toLocaleString()}</strong></div>
+                                                    <div className="flex justify-between"><span>Recorded Spent:</span><strong className="text-slate-700">₹{totalSpent.toLocaleString()}</strong></div>
+                                                </div>
+                                                <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                                                    <div className={`h-full ${budgetPercent > 90 ? 'bg-rose-500' : 'bg-cyan-500'}`} style={{width: `${budgetPercent}%`}}></div>
+                                                </div>
+                                                <div className="bg-slate-50 p-3 rounded-lg border text-center font-bold text-xs text-slate-700">
+                                                    Remaining Margin: <span className={remainingBudget < 0 ? 'text-rose-600' : 'text-cyan-600'}>₹{remainingBudget.toLocaleString()}</span>
+                                                </div>
+                                                {remainingBudget < 0 && (
+                                                    <p className="text-[10px] text-rose-600 font-bold bg-rose-50 p-2 rounded border border-rose-200">⚠️ Allocated budget threshold has been crossed!</p>
+                                                )}
+                                            </div>
+
+                                            <div className="bg-white rounded-xl border p-5 shadow-xs">
+                                                <h3 className="font-bold text-sm text-slate-800 mb-3">Add Spent Row</h3>
+                                                <form onSubmit={(e) => {
+                                                    e.preventDefault();
+                                                    handleAddExpense(e.target.title.value, e.target.category.value, e.target.amount.value);
+                                                    e.target.reset();
+                                                }} className="space-y-3">
+                                                    <input type="text" name="title" placeholder="Description..." className="w-full border rounded p-2 text-xs" required />
+                                                    <div className="grid grid-cols-2 gap-2">
+                                                        <select name="category" className="border rounded p-2 text-xs">
+                                                            <option>Accommodation</option>
+                                                            <option>Transport</option>
+                                                            <option>Food</option>
+                                                            <option>Activities</option>
+                                                            <option>Other</option>
+                                                        </select>
+                                                        <input type="number" name="amount" placeholder="Amount (INR)" className="border rounded p-2 text-xs" required />
+                                                    </div>
+                                                    <button type="submit" className="w-full bg-cyan-600 text-white font-bold py-2 rounded text-xs">Add Item</button>
+                                                </form>
+                                            </div>
+                                        </div>
+
+                                        <div className="lg:col-span-2 space-y-6">
+                                            <div className="bg-white rounded-xl border shadow-xs overflow-hidden">
+                                                <table className="w-full text-left border-collapse text-xs">
+                                                    <thead>
+                                                        <tr className="bg-slate-50 border-b text-slate-400 uppercase font-bold text-[9px] tracking-wider">
+                                                            <th className="py-2.5 px-4">Description</th>
+                                                            <th className="py-2.5 px-4">Category</th>
+                                                            <th className="py-2.5 px-4 text-right">Amount</th>
+                                                            <th className="py-2.5 px-4"></th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody className="divide-y text-slate-600">
+                                                        {(currentTrip.expenses || []).map(exp => (
+                                                            <tr key={exp.id} className="hover:bg-slate-50">
+                                                                <td className="py-2.5 px-4 font-semibold text-slate-800">{exp.title}</td>
+                                                                <td className="py-2.5 px-4 text-[10px]"><span className="bg-slate-100 px-2 py-0.5 rounded">{exp.category}</span></td>
+                                                                <td className="py-2.5 px-4 text-right font-bold text-slate-800">₹{exp.amount.toLocaleString()}</td>
+                                                                <td className="py-2.5 px-4 text-right">
+                                                                    <button onClick={() => handleDeleteExpense(exp.id)} className="text-slate-400 hover:text-rose-600"><Icon name="trash-2" className="w-4 h-4" /></button>
+                                                                </td>
+                                                            </tr>
+                                                        ))}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <p className="text-center text-slate-400 text-xs">Please generate or save a trip itinerary first.</p>
+                                )}
+                            </div>
+                        )}
+
+                        {/* 6. USER DASHBOARD / PROFILE */}
+                        {currentPage === 'dashboard' && (
+                            <div className="max-w-5xl mx-auto px-4 py-12">
+                                <div className="flex justify-between items-center mb-8">
+                                    <div>
+                                        <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">User Dashboard</h2>
+                                        <p className="text-slate-500 text-xs mt-1">Review saved itineraries, current progress, and customized styles.</p>
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                                    <div className="bg-white border rounded-xl p-5 space-y-4 h-fit">
+                                        <div className="flex items-center space-x-3 border-b pb-4">
+                                            <div className="w-10 h-10 bg-cyan-600 text-white rounded-full flex items-center justify-center font-bold text-sm">AS</div>
+                                            <div>
+                                                <h3 className="font-bold text-slate-800 text-xs">{auth.name}</h3>
+                                                <p className="text-[10px] text-slate-400">{auth.email}</p>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Style Preferences</h4>
+                                            <div className="flex flex-wrap gap-1.5 text-[10px] font-semibold text-slate-600">
+                                                <span className="bg-slate-100 px-2.5 py-1 rounded">Nature</span>
+                                                <span className="bg-slate-100 px-2.5 py-1 rounded">Relaxation</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="md:col-span-2 space-y-4">
+                                        <h3 className="font-bold text-slate-800 text-sm">Saved Active Blueprints ({userTrips.length})</h3>
+                                        {userTrips.map(trip => (
+                                            <div key={trip.id} className="bg-white border rounded-xl p-5 hover:shadow-xs transition">
+                                                <div className="flex justify-between items-start border-b pb-3 mb-3">
+                                                    <div>
+                                                        <h4 className="font-bold text-sm text-slate-800">{trip.destination}</h4>
+                                                        <p className="text-[10px] text-slate-400 mt-1">{trip.startDate} to {trip.endDate} • {trip.travelers} Travelers</p>
+                                                    </div>
+                                                    <div className="flex space-x-1.5">
+                                                        <button onClick={() => { setSelectedTripForBudget(trip.id); setCurrentPage('budget'); }} className="bg-cyan-50 hover:bg-cyan-100 text-cyan-600 font-bold px-3 py-1 rounded text-[10px] uppercase">Analyze</button>
+                                                        <button onClick={() => setUserTrips(userTrips.filter(t => t.id !== trip.id))} className="text-slate-400 hover:text-rose-600"><Icon name="trash" className="w-4 h-4" /></button>
+                                                    </div>
+                                                </div>
+                                                <div className="space-y-2">
+                                                    {(trip.itinerary || []).slice(0, 1).map((day, idx) => (
+                                                        <p key={idx} className="text-xs text-slate-500 line-clamp-1"><strong>D1:</strong> {day.activities}</p>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* 7. SAFETY & INFORMATION */}
+                        {currentPage === 'safety' && (
+                            <div className="max-w-4xl mx-auto px-4 py-12">
+                                <div className="text-center mb-8">
+                                    <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">Verified Indian Emergency Contacts</h2>
+                                    <p className="text-slate-500 text-sm mt-1">Authentic national hotlines and safety checklist templates.</p>
+                                </div>
+
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                    <div className="bg-white border rounded-xl p-5 space-y-4">
+                                        <h3 className="font-bold text-sm text-slate-800 border-b pb-2">National Hotlines</h3>
+                                        <div className="space-y-2 text-xs">
+                                            <div className="flex justify-between bg-rose-50 text-rose-800 p-2.5 rounded">
+                                                <span>National Emergency Helpline:</span>
+                                                <strong className="text-sm">112</strong>
+                                            </div>
+                                            <div className="flex justify-between bg-slate-50 p-2 rounded">
+                                                <span>Police Support:</span>
+                                                <strong>100</strong>
+                                            </div>
+                                            <div className="flex justify-between bg-slate-50 p-2 rounded">
+                                                <span>Ambulance Center:</span>
+                                                <strong>102</strong>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="bg-white border rounded-xl p-5 space-y-3">
+                                        <h3 className="font-bold text-sm text-slate-800 border-b pb-2">Preparation Checklist</h3>
+                                        <ul className="space-y-2 text-xs text-slate-500">
+                                            <li className="flex items-start space-x-1.5">
+                                                <Icon name="check" className="w-4 h-4 text-emerald-500 mt-0.5" />
+                                                <span>Save encrypted cloud copies of Aadhaar/Passport IDs.</span>
+                                            </li>
+                                            <li className="flex items-start space-x-1.5">
+                                                <Icon name="check" className="w-4 h-4 text-emerald-500 mt-0.5" />
+                                                <span>Carry emergency physical cash since local network down-times can restrict UPI payments.</span>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                    </main>
+
+                    {/* --- MOBILE STICKY BOTTOM MENU NAVIGATION --- */}
+                    <div className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t flex justify-around py-2 z-50 shadow-md">
+                        <button onClick={() => { setCurrentPage('home'); setSelectedDestination(null); }} className={`flex flex-col items-center text-[10px] ${currentPage === 'home' ? 'text-cyan-600' : 'text-slate-500'}`}>
+                            <Icon name="home" className="w-5 h-5" />
+                            <span>Home</span>
+                        </button>
+                        <button onClick={() => setCurrentPage('planner')} className={`flex flex-col items-center text-[10px] ${currentPage === 'planner' ? 'text-cyan-600' : 'text-slate-500'}`}>
+                            <Icon name="sparkles" className="w-5 h-5" />
+                            <span>Planner</span>
+                        </button>
+                        <button onClick={() => setCurrentPage('explorer')} className={`flex flex-col items-center text-[10px] ${currentPage === 'explorer' ? 'text-cyan-600' : 'text-slate-500'}`}>
+                            <Icon name="compass" className="w-5 h-5" />
+                            <span>Explore</span>
+                        </button>
+                        <button onClick={() => setCurrentPage('chat')} className={`flex flex-col items-center text-[10px] ${currentPage === 'chat' ? 'text-cyan-600' : 'text-slate-500'}`}>
+                            <Icon name="message-square" className="w-5 h-5" />
+                            <span>Chat</span>
+                        </button>
+                        <button onClick={() => setCurrentPage('dashboard')} className={`flex flex-col items-center text-[10px] ${currentPage === 'dashboard' ? 'text-cyan-600' : 'text-slate-500'}`}>
+                            <Icon name="user" className="w-5 h-5" />
+                            <span>Profile</span>
+                        </button>
+                    </div>
+
+                    {/* --- FOOTER BANNER --- */}
+                    <footer className="bg-slate-900 text-white border-t border-slate-800 py-8 hidden md:block">
+                        <div className="max-w-7xl mx-auto px-4 flex justify-between items-center flex-wrap gap-4 text-xs text-slate-400">
+                            <div>
+                                <span className="font-extrabold text-cyan-400">TripSphere AI</span>
+                                <p className="mt-1">Developed under professional higher-education UI/UX startup criteria.</p>
+                            </div>
+                            <div>
+                                <span>Support: <a href="mailto:261FA18A87@vignan.ac.in" className="underline text-cyan-400">261FA18A87@vignan.ac.in</a></span>
+                            </div>
+                        </div>
+                    </footer>
+
+                </div>
+            );
+        }
+
+        const rootElement = document.getElementById('root');
+        const root = ReactDOM.createRoot(rootElement);
+        root.render(<App />);
+    </script>
+</body>
+</html>
